@@ -1,0 +1,11 @@
+# Environnement virtuel et cache Python
+.venv/
+__pycache__/
+*.pyc
+
+# Données privées et index local ()
+docs/
+faiss_index/
+
+# Fichiers système macOS
+.DS_Store
