@@ -1,0 +1,8 @@
+.venv/
+.git/
+.gitignore
+__pycache__/
+*.pyc
+docs/*.pdf
+faiss_index/
+.DS_Store
