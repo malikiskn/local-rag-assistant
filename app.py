@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 import streamlit as st
 
@@ -20,7 +21,30 @@ with st.sidebar:
     metric = st.selectbox("Métrique FAISS", options=["cosine", "l2"], index=0)
     k = st.slider("Nombre de chunks (k)", min_value=1, max_value=6, value=4)
 
-vs = load_vectorstore(metric)
+    st.divider()
+    st.subheader("📄 Ajouter des PDF")
+    uploaded_files = st.file_uploader(
+        "Sélectionner un ou plusieurs PDF",
+        type=["pdf"],
+        accept_multiple_files=True,
+    )
+    if uploaded_files and st.button("Indexer les nouveaux PDF", use_container_width=True):
+        docs_dir = Path("docs")
+        docs_dir.mkdir(exist_ok=True)
+        for file in uploaded_files:
+            (docs_dir / file.name).write_bytes(file.getbuffer())
+
+        if Path("faiss_index").exists():
+            shutil.rmtree("faiss_index")
+        st.cache_resource.clear()
+        st.success(f"{len(uploaded_files)} PDF ajouté(s) !")
+        st.rerun()
+
+try:
+    vs = load_vectorstore(metric)
+except FileNotFoundError:
+    st.info("Ajoute au moins un fichier PDF dans le menu à gauche pour démarrer.")
+    st.stop()
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -37,8 +61,16 @@ if question:
         st.markdown(question)
 
     with st.chat_message("assistant"):
-        stream, results = ask_rag(question, vs, k=k)
-        answer = st.write_stream(stream)
+        with st.spinner("Recherche dans les documents et réflexion..."):
+            stream, results = ask_rag(question, vs, k=k)
+            first_token = next(stream, "")
+
+        def full_stream():
+            if first_token:
+                yield first_token
+            yield from stream
+
+        answer = st.write_stream(full_stream())
 
         with st.expander(f"🔎 Sources sélectionnées ({metric.upper()})"):
             for doc, score in results:
