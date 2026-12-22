@@ -2,6 +2,7 @@ from pathlib import Path
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
+import os
 
 from vectorstore import save_or_load_vectorstore
 
@@ -34,7 +35,8 @@ def format_context(results) -> str:
 
 def build_rag_chain(model_name: str = "qwen2.5:7b", temperature: float = 0.0):
     """Assemble la chaîne LangChain : Prompt -> LLM -> Texte brut."""
-    llm = ChatOllama(model=model_name, temperature=temperature)
+    base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    llm = ChatOllama(model=model_name, temperature=temperature, base_url=base_url)    
     return PROMPT_TEMPLATE | llm | StrOutputParser()
 
 

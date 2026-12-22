@@ -2,13 +2,16 @@ from pathlib import Path
 from langchain_community.vectorstores import FAISS
 from langchain_community.vectorstores.utils import DistanceStrategy
 from langchain_ollama import OllamaEmbeddings
+import os 
+
 
 from ingestion import load_pdfs, split_documents
 
 
 def get_embeddings(model_name: str = "bge-m3"):
     """Initialise le modèle local d'embeddings via Ollama."""
-    return OllamaEmbeddings(model=model_name)
+    base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    return OllamaEmbeddings(model=model_name, base_url=base_url)
 
 
 def build_vectorstore(chunks, embeddings, metric: str = "l2"):
