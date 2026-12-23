@@ -44,7 +44,7 @@ app.py            → Interface web Streamlit (upload PDF, réindexation, métri
 
 1. Cloner le dépôt et ajouter des fichiers PDF dans le dossier `docs/` (ou les importer depuis l'interface).
    ```bash
-   git clone [https://github.com/malikiskn/local-rag-assistant.git](https://github.com/malikiskn/local-rag-assistant.git)
+   git clone https://github.com/malikiskn/local-rag-assistant.git
    cd local-rag-assistant
    ```
 2. Vérifier qu'Ollama tourne sur la machine hôte, puis lancer :
@@ -58,7 +58,7 @@ app.py            → Interface web Streamlit (upload PDF, réindexation, métri
 ```bash
 docker build -t local-rag-assistant .
 docker run --name rag-assistant -p 8501:8501 \
-  -e OLLAMA_BASE_URL=[http://host.docker.internal:11434](http://host.docker.internal:11434) \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
   -v "$(pwd)/docs:/app/docs" \
   local-rag-assistant
 ```
